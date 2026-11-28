@@ -1,4 +1,4 @@
-"""Các phương pháp chuẩn (D.4) + chỉ số đánh giá (D.5)."""
+
 import numpy as np
 import pandas as pd
 import battery as bat
@@ -7,9 +7,7 @@ from config import Battery
 
 
 def v_term_of(df):
-    """Giá trị 1 kWh năng lượng còn lại trong pin ở cuối kỳ (đ/kWh) = giá trung bình * hiệu suất xả."""
     return float(df["price"].mean())
-
 
 def metrics(df, p, s_final, b: Battery, v_term):
     p = np.asarray(p)
@@ -36,11 +34,11 @@ def run_rule(df, b: Battery):
     for t in range(len(df)):
         net = df["load"].values[t] - df["pv"].values[t]
         if net < 0:
-            cmd = -net                          # nuốt PV dư
+            cmd = -net                         
         elif pr[t] >= hi:
-            cmd = -min(net, b.P)                # xả giờ cao điểm, không xả quá tải (tránh xuất lưới)
+            cmd = -min(net, b.P)                
         elif pr[t] <= lo:
-            cmd = b.P                           # sạc giờ thấp điểm
+            cmd = b.P                          
         else:
             cmd = 0.0
         p, s = bat.step(s, cmd, b)

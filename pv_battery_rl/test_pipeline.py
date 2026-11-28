@@ -1,4 +1,4 @@
-"""Kiểm thử nhanh: python test_pipeline.py"""
+
 import warnings
 import numpy as np
 import synthetic
@@ -16,8 +16,6 @@ def main():
     df, _ = bd.build(synthetic.make_load(wx.index), wx)
     te = df.iloc[-720:]
     v = baselines.v_term_of(te)
-
-    # 1) ràng buộc vật lý luôn thỏa trên mọi chính sách
     env = BatteryPVEnv(te, b, ep_len=168)
     rng = np.random.default_rng(0)
     obs, _ = env.reset(seed=0)
@@ -30,13 +28,11 @@ def main():
             obs, _ = env.reset()
     print("OK 1: ràng buộc SoC/công suất")
 
-    # 2) LP là cận dưới của mọi chính sách (adj_cost)
     out, runs = baselines.evaluate_all(te, b)
     lp_cost = out.loc["lp_oracle", "adj_cost"]
     assert (out["adj_cost"] >= lp_cost - 1e-3).all(), out["adj_cost"]
     print("OK 2: LP <= mọi phương pháp")
 
-    # 3) Env tái hiện đúng chi phí của LP (nhất quán env <-> baseline)
     p_lp, _ = runs["lp_oracle"]
     it = iter(p_lp)
     env2 = BatteryPVEnv(te, b, ep_len=len(te), v_term=v)
@@ -45,7 +41,6 @@ def main():
     assert abs(m["adj_cost"] - lp_cost) / lp_cost < 1e-6, (m["adj_cost"], lp_cost)
     print("OK 3: env == LP về chi phí")
 
-    # 4) tổng thưởng của env = -chi phí hiệu chỉnh / hệ số
     env3 = BatteryPVEnv(te, b, ep_len=len(te), v_term=v)
     it = iter(p_lp)
     obs, _ = env3.reset(options={"start": 0, "length": len(te)})

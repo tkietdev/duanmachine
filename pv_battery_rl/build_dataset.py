@@ -1,9 +1,4 @@
-"""Ghép bảng theo giờ: load | pv | price | sell | load_hat | pv_hat.
 
-pv      = sản lượng 'thật' (vật lý, hoặc chuỗi PVGIS nếu truyền vào)
-pv_hat  = dự báo = hồi quy áp lên bức xạ có NHIỄU (sigma điều khiển sai số dự báo; dùng cho thí nghiệm độ bền)
-load_hat= dự báo tải: persistence theo tuần (t-168h), lùi về t-24h nếu thiếu.
-"""
 from __future__ import annotations
 import argparse
 import numpy as np
@@ -14,7 +9,6 @@ import pv_model
 
 
 def noisy_weather(wx, sigma, seed):
-    """Nhiễu nhân log-chuẩn, tương quan theo ngày (mô phỏng sai số dự báo mây)."""
     rng = np.random.default_rng(seed)
     nday = len(wx) // 24 + 2
     day = rng.normal(0, sigma, nday)
@@ -25,11 +19,9 @@ def noisy_weather(wx, sigma, seed):
         out[c] = wx[c] * np.exp(eps - 0.5 * sigma ** 2)
     return out
 
-
 def build(load: pd.Series, wx: pd.DataFrame, kwp=config.PV_KWP, sigma=0.15, seed=0,
           pv_label: pd.Series | None = None, sell=config.SELL_PRICE):
     idx = load.dropna().index.intersection(wx.index)
-    # hồi quy học trên TOÀN bộ thời tiết (>=2 năm) rồi áp lên khoảng có tải
     label = pv_label if pv_label is not None else pd.Series(
         pv_model.pv_physical(wx["ghi"].values, wx["temp"].values, kwp), index=wx.index)
     model, met = pv_model.fit_regression(wx, label, train_frac=0.7, seed=seed)
@@ -45,7 +37,6 @@ def build(load: pd.Series, wx: pd.DataFrame, kwp=config.PV_KWP, sigma=0.15, seed
     df["load_hat"] = lh.reindex(idx).fillna(df["load"].mean())
     df["price"] = tariff.hourly_price(idx)
     df["sell"] = sell
-    # chỉ giữ các đoạn liên tục dài >= 48 giờ để mô phỏng không bị nhảy cóc thời gian
     return df, met
 
 

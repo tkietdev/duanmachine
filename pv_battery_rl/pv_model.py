@@ -1,9 +1,4 @@
-"""Mô hình sản lượng PV.
 
-pv_physical : công thức vật lý đơn giản (làm 'nhãn' khi chưa có số liệu biến tần)
-              -> thay bằng chuỗi PVGIS (pvcalculation=1) hoặc pvlib nếu muốn nhãn độc lập hơn.
-fit_regression : hồi quy từ biến thời tiết -> công suất PV, chia train/test THEO THỜI GIAN.
-"""
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
@@ -28,7 +23,6 @@ def features(wx: pd.DataFrame) -> pd.DataFrame:
 
 
 def fit_regression(wx, label, train_frac=0.7, seed=0):
-    """Trả về (model, metrics trên 30% cuối theo thời gian)."""
     X = features(wx)
     n = int(len(X) * train_frac)
     m = HistGradientBoostingRegressor(random_state=seed, max_iter=300, learning_rate=0.08)

@@ -1,7 +1,4 @@
-"""Chạy các chuẩn so sánh trên tập kiểm tra (theo thời gian).
-  python run_baselines.py --data data/hourly.csv
-  python run_baselines.py --synthetic        # kiểm thử mã bằng dữ liệu giả
-"""
+
 import argparse
 import warnings
 import numpy as np

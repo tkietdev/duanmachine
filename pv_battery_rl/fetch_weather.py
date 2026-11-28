@@ -1,7 +1,4 @@
-"""Tải bức xạ/nhiệt độ theo giờ từ Open-Meteo Historical Weather API (tái phân tích, không phải đo tại chỗ).
-Ghi vào datasheet: URL, tham số, NGÀY TRUY CẬP, giấy phép/ghi nguồn của Open-Meteo.
-Tải theo từng năm để không gửi yêu cầu quá lớn; chờ giữa các yêu cầu.
-"""
+
 import time
 import datetime as dt
 import pandas as pd

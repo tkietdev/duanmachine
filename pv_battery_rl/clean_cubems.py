@@ -1,21 +1,7 @@
-"""Làm sạch CU-BEMS (1 phút) -> phụ tải tổng theo giờ.
 
-Dùng:
-  python clean_cubems.py --csv Floor1_2018.csv Floor1_2019.csv --out data/load_hourly.csv
-  (có thể liệt kê nhiều tầng, sẽ cộng lại thành tải tổng)
-
-Quy tắc (ghi vào datasheet):
-  1. chỉ lấy cột kết thúc bằng '(kW)';
-  2. giá trị âm hoặc vượt ngưỡng vật lý -> NaN. Ngưỡng mặc định = max(5 x phân vị 99.9, 1 kW) mỗi cột,
-     hoặc đặt tay qua --cap (kW) theo công suất lắp đặt;
-  3. lấp khe <= 5 phút bằng nội suy tuyến tính; khe dài hơn để NaN;
-  4. trung bình theo giờ (kW trung bình = kWh/h); chỉ giữ giờ có >= 45 phút dữ liệu hợp lệ cho MỌI cột
-     sau khi cộng các cột (cột thiếu cả giờ thì giờ đó bị loại, không điền bừa).
-"""
 import argparse
 import numpy as np
 import pandas as pd
-
 
 def clean_one(path, cap=None):
     df = pd.read_csv(path)
@@ -38,9 +24,9 @@ def clean_one(path, cap=None):
 
 
 def to_hourly(df):
-    valid = df.notna().sum(axis=1)  # số cột hợp lệ mỗi phút
+    valid = df.notna().sum(axis=1)  
     total = df.sum(axis=1, min_count=1)
-    full = (valid == df.shape[1])    # phút có đủ mọi cột
+    full = (valid == df.shape[1])   
     tot = total.where(full)
     h_mean = tot.resample("1h").mean()
     h_cnt = full.resample("1h").sum()
@@ -64,9 +50,9 @@ if __name__ == "__main__":
             parts.append(d)
         df = pd.concat(parts)
         df = df[~df.index.duplicated()].sort_index()
-        floors.append(to_hourly(df))          # tải tổng của tầng theo giờ
+        floors.append(to_hourly(df))          
     hourly = pd.concat(floors, axis=1)
-    hourly = hourly.sum(axis=1, min_count=len(floors)).rename("load_kw")   # thiếu 1 tầng -> loại giờ đó
+    hourly = hourly.sum(axis=1, min_count=len(floors)).rename("load_kw")   
     hourly.to_csv(a.out)
     print("giờ hợp lệ:", int(hourly.notna().sum()), "/", len(hourly))
     for p, r in reports.items():

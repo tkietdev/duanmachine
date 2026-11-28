@@ -1,11 +1,4 @@
-"""LP điều độ pin.  Dùng cho (a) cận dưới biết trước tương lai (B.6), (b) lõi của MPC.
 
-min  sum_t [ price_t g_t - sell_t e_t + kappa (c_t + d_t) ] dt  - v_term * s_T
-s.t. s_{t+1} = s_t + eta_c c_t dt - d_t dt / eta_d
-     g_t - e_t = load_t - pv_t + c_t - d_t           (cân bằng công suất)
-     0<=c,d<=P ; g,e>=0 ; smin<=s<=smax ; s_0 cho trước
-Khi eta<1 và kappa>0, sạc và xả đồng thời không bao giờ có lợi -> LP lồi vẫn đúng với mô hình đơn giản.
-"""
 import numpy as np
 from scipy.optimize import linprog
 from scipy import sparse
@@ -27,11 +20,9 @@ def solve_lp(load, pv, price, sell, b: Battery, s0, v_term=0.0):
 
     r = np.arange(T)
     rows, cols, vals = [], [], []
-    # dynamics: s[t+1] - s[t] - eta_c dt c[t] + dt/eta_d d[t] = 0
     for rr, cc, vv in ((r, isoc + r + 1, 1.0), (r, isoc + r, -1.0),
                        (r, ic + r, -b.eta_c * b.dt), (r, idd + r, b.dt / b.eta_d)):
         rows.append(rr); cols.append(cc); vals.append(np.full(T, vv))
-    # balance: g - e - c + d = load - pv
     for rr, cc, vv in ((T + r, ig + r, 1.0), (T + r, ie + r, -1.0), (T + r, ic + r, -1.0), (T + r, idd + r, 1.0)):
         rows.append(rr); cols.append(cc); vals.append(np.full(T, vv))
     A = sparse.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(2 * T, n))

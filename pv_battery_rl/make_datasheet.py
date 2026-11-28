@@ -1,7 +1,4 @@
-"""Sinh DATASHEET.md từ dữ liệu thật trong data/ (nguồn, khoảng thời gian, thiếu, ngày truy xuất).
-  python make_datasheet.py            -> DATASHEET.md
-Phần [ĐIỀN TAY] bạn bổ sung: văn bản đồng ý/giấy phép, văn bản biểu giá.
-"""
+
 import datetime as dt
 import os
 import pandas as pd

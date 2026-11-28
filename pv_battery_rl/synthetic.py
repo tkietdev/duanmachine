@@ -1,4 +1,4 @@
-"""Dữ liệu giả lập CHỈ để kiểm thử mã khi chưa có dữ liệu thật. Không dùng trong báo cáo."""
+
 import numpy as np
 import pandas as pd
 

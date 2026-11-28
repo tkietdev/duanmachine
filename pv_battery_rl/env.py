@@ -1,11 +1,4 @@
-"""Môi trường Gymnasium: pin + điện mặt trời + phụ tải theo biểu giá TOU (A.4).
 
-obs  = [SoC chuẩn hóa, sin/cos giờ, cuối tuần, giá, tải đo, PV đo, H dự báo tải, H dự báo PV]  (float32)
-act  = a in [-1,1]  ->  p_cmd = a * P   (kW, + sạc)    (được cắt về miền khả thi bởi battery.step)
-rew  = -( chi phí bước - v_term*(s_{t+1}-s_t) ) / hệ số   (thế năng: tổng = chi phí hiệu chỉnh, không bị
-       'xả cạn pin cuối tập')
-Huấn luyện: điểm bắt đầu ngẫu nhiên, tập dài ep_len giờ.   Đánh giá: reset(options={'start':0,'length':N}).
-"""
 from __future__ import annotations
 import numpy as np
 import gymnasium as gym
@@ -78,7 +71,6 @@ class BatteryPVEnv(gym.Env):
 
 
 def rollout(env: BatteryPVEnv, act_fn, start=0, length=None):
-    """Chạy một chính sách (act_fn(obs)->action) tuần tự; trả (p_array, s_final)."""
     length = length or (env.n - start)
     obs, _ = env.reset(options={"start": start, "length": length})
     ps, done = [], False

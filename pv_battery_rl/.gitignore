@@ -5,8 +5,9 @@ __pycache__/
 .venv/
 venv/
 
-# Dữ liệu lớn & file trung gian (tái lập bằng tập lệnh)
-data/*.csv
+# Dữ liệu lớn & file trung gian (chỉ giữ lại các tệp dữ liệu đã xử lý)
+data/2018Floor*.csv
+data/2019Floor*.csv
 models/
 logs/
 *.zip

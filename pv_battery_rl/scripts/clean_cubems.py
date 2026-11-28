@@ -39,7 +39,7 @@ if __name__ == "__main__":
     ap.add_argument("--floor", action="append", required=True,
                     help="các file CSV của MỘT tầng, cách nhau dấu phẩy (vd 2018,2019). Lặp lại cho nhiều tầng.")
     ap.add_argument("--cap", type=float, default=None)
-    ap.add_argument("--out", default="data/load_hourly.csv")
+    ap.add_argument("--out", default="data/processed/load_hourly.csv")
     a = ap.parse_args()
     reports, floors = {}, []
     for grp in a.floor:

@@ -1,9 +1,13 @@
 
+import os
+import sys
 import time
 import datetime as dt
 import pandas as pd
 import requests
-import config
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from src import config
 
 URL = "https://archive-api.open-meteo.com/v1/archive"
 VARS = "temperature_2m,shortwave_radiation,direct_normal_irradiance,diffuse_radiation,cloud_cover"
@@ -27,6 +31,6 @@ if __name__ == "__main__":
     wx = pd.concat(parts).rename(columns={
         "temperature_2m": "temp", "shortwave_radiation": "ghi",
         "direct_normal_irradiance": "dni", "diffuse_radiation": "dif", "cloud_cover": "cloud"})
-    wx.to_csv("data/weather.csv")
+    wx.to_csv("data/processed/weather.csv")
     print(wx.describe().T)
     print("ngày truy cập:", dt.date.today())

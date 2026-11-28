@@ -1,9 +1,9 @@
 
 import numpy as np
 import pandas as pd
-import battery as bat
-import lp
-from config import Battery
+from src import battery as bat
+from src import lp
+from src.config import Battery
 
 
 def v_term_of(df):

@@ -1,11 +1,14 @@
 
+import os
+import sys
 import warnings
 import numpy as np
-import synthetic
-import build_dataset as bd
-import baselines, battery as bat, lp
-from config import Battery
-from env import BatteryPVEnv, rollout
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from src import synthetic, baselines, battery as bat, lp
+from scripts import build_dataset as bd
+from src.config import Battery
+from src.env import BatteryPVEnv, rollout
 
 warnings.filterwarnings("ignore", message="TARIFF")
 

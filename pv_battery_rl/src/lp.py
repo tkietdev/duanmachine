@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.optimize import linprog
 from scipy import sparse
-from config import Battery
+from src.config import Battery
 
 
 def solve_lp(load, pv, price, sell, b: Battery, s0, v_term=0.0):

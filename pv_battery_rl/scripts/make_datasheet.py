@@ -1,8 +1,11 @@
 
 import datetime as dt
 import os
+import sys
 import pandas as pd
-import config
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from src import config
 
 
 def describe_series(s: pd.Series, freq="1h"):
@@ -13,22 +16,22 @@ def describe_series(s: pd.Series, freq="1h"):
                 weeks=len(full) / 168)
 
 
-def main(out="DATASHEET.md"):
+def main(out="docs/DATASHEET.md"):
     L = [f"# Datasheet – Đề tài 15, Phần D\n\nSinh tự động ngày {dt.date.today()}\n"]
-    if os.path.exists("data/weather.csv"):
-        wx = pd.read_csv("data/weather.csv", index_col=0, parse_dates=True)
+    if os.path.exists("data/processed/weather.csv"):
+        wx = pd.read_csv("data/processed/weather.csv", index_col=0, parse_dates=True)
         L += ["## 1. Thời tiết (bức xạ, nhiệt độ)",
               "- Nguồn: Open-Meteo Historical Weather API (https://archive-api.open-meteo.com/v1/archive); dữ liệu tái phân tích, không phải đo tại chỗ.",
               f"- Vị trí: {config.LAT}N, {config.LON}E (Bangkok); múi giờ {config.TZ}",
               "- Biến: temperature_2m, shortwave_radiation, direct_normal_irradiance, diffuse_radiation, cloud_cover",
-              f"- Ngày truy xuất: [ĐIỀN: ngày chạy fetch_weather.py]  (file tạo lúc {dt.datetime.fromtimestamp(os.path.getmtime('data/weather.csv')):%Y-%m-%d})",
+              f"- Ngày truy xuất: [ĐIỀN: ngày chạy fetch_weather.py]  (file tạo lúc {dt.datetime.fromtimestamp(os.path.getmtime('data/processed/weather.csv')):%Y-%m-%d})",
               "- Giấy phép/ghi nguồn: [ĐIỀN TAY theo điều khoản hiện hành của Open-Meteo]"]
         for c in ("ghi", "temp"):
             d = describe_series(wx[c])
             L.append(f"- {c}: {d['start']} → {d['end']}, {d['n']} giờ, thiếu {d['missing_pct']:.2f}%, TB {d['mean']:.1f}, max {d['max']:.1f}")
         L.append(f"- Độ dài: {len(wx)/8760:.2f} năm (yêu cầu ≥ 2 năm)\n")
-    if os.path.exists("data/load_hourly.csv"):
-        ld = pd.read_csv("data/load_hourly.csv", index_col=0, parse_dates=True)["load_kw"]
+    if os.path.exists("data/processed/load_hourly.csv"):
+        ld = pd.read_csv("data/processed/load_hourly.csv", index_col=0, parse_dates=True)["load_kw"]
         d = describe_series(ld)
         L += ["## 2. Phụ tải",
               "- Nguồn: CU-BEMS, Pipattanasomporn, Chitalia, Songsiri (2020), Scientific Data 7:241, doi:10.1038/s41597-020-00582-3; Chulalongkorn University, Bangkok. CC BY 4.0.",
@@ -43,8 +46,8 @@ def main(out="DATASHEET.md"):
           f"- Giá dùng trong mô hình: {config.TARIFF}  (đã xác nhận: {config.TARIFF_VERIFIED})\n",
           "## 4. PV",
           f"- Không có số liệu biến tần. Sản lượng 'thật' = mô hình vật lý, kWp = {config.PV_KWP} (hoặc chuỗi PVGIS nếu dùng). Hồi quy học từ bức xạ → công suất.\n"]
-    if os.path.exists("data/hourly.csv"):
-        h = pd.read_csv("data/hourly.csv", index_col=0, parse_dates=True)
+    if os.path.exists("data/processed/hourly.csv"):
+        h = pd.read_csv("data/processed/hourly.csv", index_col=0, parse_dates=True)
         L += ["## 5. Bảng ghép theo giờ", f"- {len(h)} giờ, {h.index.min()} → {h.index.max()}; cột: {', '.join(h.columns)}\n"]
     open(out, "w", encoding="utf-8").write("\n".join(L))
     print("đã ghi", out)

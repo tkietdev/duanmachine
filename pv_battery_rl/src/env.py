@@ -3,8 +3,8 @@ from __future__ import annotations
 import numpy as np
 import gymnasium as gym
 from gymnasium import spaces
-import battery as bat
-from config import Battery
+from src import battery as bat
+from src.config import Battery
 
 
 class BatteryPVEnv(gym.Env):

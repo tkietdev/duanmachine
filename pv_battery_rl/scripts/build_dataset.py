@@ -1,11 +1,13 @@
 
 from __future__ import annotations
 import argparse
+import os
+import sys
 import numpy as np
 import pandas as pd
-import config
-import tariff
-import pv_model
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from src import config, tariff, pv_model
 
 
 def noisy_weather(wx, sigma, seed):
@@ -48,10 +50,10 @@ def split_time(df, frac=(0.6, 0.2, 0.2)):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--load", default="data/load_hourly.csv")
-    ap.add_argument("--weather", default="data/weather.csv")
+    ap.add_argument("--load", default="data/processed/load_hourly.csv")
+    ap.add_argument("--weather", default="data/processed/weather.csv")
     ap.add_argument("--sigma", type=float, default=0.15)
-    ap.add_argument("--out", default="data/hourly.csv")
+    ap.add_argument("--out", default="data/processed/hourly.csv")
     a = ap.parse_args()
     load = pd.read_csv(a.load, index_col=0, parse_dates=True)["load_kw"]
     wx = pd.read_csv(a.weather, index_col=0, parse_dates=True)

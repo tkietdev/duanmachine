@@ -1,10 +1,13 @@
 
 import argparse
+import os
 import sys
 import types
 import warnings
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 if "torch.utils.tensorboard" not in sys.modules:
     _tb = types.ModuleType("torch.utils.tensorboard")
@@ -13,10 +16,10 @@ if "torch.utils.tensorboard" not in sys.modules:
 
 from stable_baselines3 import PPO, SAC
 from stable_baselines3.common.monitor import Monitor
-import build_dataset as bd
-import baselines
-from config import Battery
-from env import BatteryPVEnv, rollout
+from scripts import build_dataset as bd
+from src import baselines
+from src.config import Battery
+from src.env import BatteryPVEnv, rollout
 
 warnings.filterwarnings("ignore", message="TARIFF")
 
@@ -34,14 +37,14 @@ if __name__ == "__main__":
     ap.add_argument("--algo", choices=["ppo", "sac"], default="ppo")
     ap.add_argument("--steps", type=int, default=200_000)
     ap.add_argument("--seeds", type=int, default=5)
-    ap.add_argument("--data", default="data/hourly.csv")
+    ap.add_argument("--data", default="data/processed/hourly.csv")
     ap.add_argument("--synthetic", action="store_true")
     ap.add_argument("--sigma", type=float, default=0.15)
     a = ap.parse_args()
 
     b = Battery()
     if a.synthetic:
-        import synthetic
+        from src import synthetic
         wx = synthetic.make_weather(days=200)
         df, _ = bd.build(synthetic.make_load(wx.index), wx, sigma=a.sigma)
     else:

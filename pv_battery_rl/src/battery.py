@@ -1,6 +1,6 @@
 
 import numpy as np
-from config import Battery
+from src.config import Battery
 
 def step(s, p_cmd, b: Battery):
     p = float(np.clip(p_cmd, -b.P, b.P))
